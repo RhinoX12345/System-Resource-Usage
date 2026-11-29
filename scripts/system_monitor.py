@@ -1,24 +1,6 @@
 import psutil as ps
 import sqlite3
-
-def cpu_stuff():
-    print("Total CPU%", ps.cpu_percent(interval=1))
-    print("Each CPU%", ps.cpu_percent(interval=1, percpu=True))
-    print("CPU Stats", ps.cpu_stats())
-    print("CPU Freqs", ps.cpu_freq(percpu=True))
-def memory_stuff():
-    print("Virtual Memory", ps.virtual_memory())
-    print("Swap Memory", ps.swap_memory())
-def disk_stuff():
-    print("Disk Partitions", ps.disk_partitions(all=True))
-    print("Disk Partitions", ps.disk_usage("C:\\"))
-def network_stuff():
-    for i in ps.net_connections(kind="all"):
-        print("LAddr:", i.laddr, "RAddr:", i.raddr, "PID:", i.pid)
-# network_stuff()
-# memory_stuff()
-# disk_stuff()
-# cpu_stuff()
+import time
 
 DB_PATH = "sysmon.db"
 
@@ -51,6 +33,35 @@ DISK_INSERT = """
     INSERT INTO disk_samples (sample_id, device, mountpoint, total, used, percent)
     VALUES (:sample_id, :device, :mountpoint, :total, :used, :percent)
 """
+    
+def collect():
+    cp = ps.cpu_percent(interval=None)
+    vm = ps.virtual_memory()
+    sm = ps.swap_memory()
+    return {
+        "time": int(time.time()),
+        "cpu_percent": cp,
+        "mem_percent": vm.percent,
+        "mem_total": vm.total,
+        "swap_percent": sm.percent
+    }
+    
+def collect_disks():
+    disks = []
+    disk_parts = ps.disk_partitions(all=False)
+    for part in disk_parts:
+        try:
+            usage = ps.disk_usage(part.mountpoint)
+        except (PermissionError, OSError):
+            continue
+        disks.append({
+            "device": part.device,
+            "mountpoint": part.mountpoint,
+            "total": usage.total,
+            "used": usage.used,
+            "percent": usage.percent
+        })
+    return disks
 
 def connect(path: str = DB_PATH):
     con = sqlite3.connect(path)
@@ -65,19 +76,19 @@ def init_db():
     finally:
         con.close()
     
-
 def insert_sample(con: sqlite3.Connection, sample: dict, disks: list[dict]):
     with con:
         cur = con.execute(SAMPLE_INSERT, sample)
         sample_id = cur.lastrowid
-        con.executemany(DISK_INSERT, [(sample_id, d["device"], d["mountpoint"], d["total"], d["used"], d["percent"]) for d in disks])
+        con.executemany(DISK_INSERT, [{"sample_id": sample_id, **d} for d in disks])
         
 def main():
     init_db()
+    ps.cpu_percent(interval=None)
     con = connect()
     try:
-        # collect data here
-        pass
+        time.sleep(5)
+        insert_sample(con, collect(), collect_disks())
     finally:
         con.close()
     
