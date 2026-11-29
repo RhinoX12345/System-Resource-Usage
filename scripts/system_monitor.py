@@ -11,7 +11,7 @@ SCHEMA = """
         cpu_percent INTEGER NOT NULL,
         mem_percent INTEGER NOT NULL,
         mem_total INTEGER NOT NULL,
-        swap_percent INTEGER NOT NULL,
+        swap_percent INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS id_samples_time on system_samples(time);
     CREATE TABLE IF NOT EXISTS disk_samples(
