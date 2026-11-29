@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+#SQLite3
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
