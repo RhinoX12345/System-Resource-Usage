@@ -18,11 +18,9 @@ SCHEMA = """
         ppid INTEGER NOT NULL,
         name TEXT,
         create_time REAL,
-        status TEXT,
         cpu_percent REAL,
         memory_percent REAL,
-        rss INTEGER,
-        num_threads INTEGER
+        rss INTEGER
     );
     CREATE INDEX IF NOT EXISTS idx_process_samples_snapshot ON process_samples(snapshot_id);
 """
@@ -30,24 +28,22 @@ SNAPSHOT_INSERT = """
     INSERT INTO process_snapshots (time) VALUES (:time)
 """
 PROCESS_INSERT = """
-    INSERT INTO process_samples (snapshot_id, pid, ppid, name, create_time, status, cpu_percent, memory_percent, rss, num_threads)
-    VALUES (:snapshot_id, :pid, :ppid, :name, :create_time, :status, :cpu_percent, :memory_percent, :rss, :num_threads)
+    INSERT INTO process_samples (snapshot_id, pid, ppid, name, create_time, cpu_percent, memory_percent, rss)
+    VALUES (:snapshot_id, :pid, :ppid, :name, :create_time, :cpu_percent, :memory_percent, :rss)
 """
 
 def collect():
     procs = []
-    for p in ps.process_iter(attrs=["pid", "ppid", "name", "create_time", "status", "cpu_percent", "memory_full_info", "memory_info", "memory_percent", "num_threads"]):
+    for p in ps.process_iter(attrs=["pid", "ppid", "name", "create_time", "cpu_percent", "memory_info", "memory_percent"]):
         info = p.info
         procs.append({
             "pid": info["pid"], 
             "ppid": info["ppid"],
             "name": info["name"], 
             "create_time": info["create_time"], 
-            "status": info["status"],
             "cpu_percent": info["cpu_percent"], 
             "memory_percent": info["memory_percent"], 
-            "rss": info["memory_info"].rss if info["memory_info"] else None, 
-            "num_threads": info["num_threads"]
+            "rss": info["memory_info"].rss if info["memory_info"] else None
         })
     return procs
 
