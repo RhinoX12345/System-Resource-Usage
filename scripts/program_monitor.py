@@ -14,6 +14,7 @@ SCHEMA = """
         id INTEGER PRIMARY KEY,
         snapshot_id INTEGER NOT NULL REFERENCES process_snapshots(id) ON DELETE CASCADE,
         pid INTEGER NOT NULL,
+        ppid INTEGER NOT NULL,
         name TEXT,
         create_time REAL,
         status TEXT,
@@ -28,16 +29,20 @@ SNAPSHOT_INSERT = """
     INSERT INTO process_snapshots (time) VALUES (:time)
 """
 PROCESS_INSERT = """
-    INSERT INTO process_samples (snapshot_id, pid, name, create_time, status, cpu_percent, memory_percent, rss, num_threads)
-    VALUES (:snapshot_id, :pid, :name, :create_time, :status, :cpu_percent, :memory_percent, :rss, :num_threads)
+    INSERT INTO process_samples (snapshot_id, pid, ppid, name, create_time, status, cpu_percent, memory_percent, rss, num_threads)
+    VALUES (:snapshot_id, :pid, :ppid, :name, :create_time, :status, :cpu_percent, :memory_percent, :rss, :num_threads)
 """
 
 def collect():
     procs = []
-    for p in ps.process_iter(attrs=["pid", "name", "create_time", "status", "cpu_percent", "memory_full_info", "memory_info", "memory_percent", "num_threads"]):
+    for p in ps.process_iter(attrs=["cpu_percent"]):
+        pass
+    time.sleep(1)
+    for p in ps.process_iter(attrs=["pid", "ppid", "name", "create_time", "status", "cpu_percent", "memory_full_info", "memory_info", "memory_percent", "num_threads"]):
         info = p.info
         procs.append({
             "pid": info["pid"], 
+            "ppid": info["ppid"],
             "name": info["name"], 
             "create_time": info["create_time"], 
             "status": info["status"],
@@ -68,10 +73,8 @@ def insert_snapshot(con: sqlite3.Connection, ts: int, procs: list[dict]):
         
 def main():
     init_db()
-    ps.cpu_percent(interval=None)
     con = connect()
     try:
-        time.sleep(1)
         insert_snapshot(con, int(time.time()), collect())
     finally:
         con.close()
