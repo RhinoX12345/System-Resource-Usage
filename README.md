@@ -14,18 +14,32 @@ Sometimes, the system of its resources but it's unclear what specific programs c
 
 ## Tech Stack
 - **Language:** Python
-- **Libraries:** PSUtil, SQLite3
+- **Libraries:** PSUtil, SQLite3, time
 
 ## Setup
 ```bash
 git clone https://github.com/RhinoX12345/System-Resource-Usage
 cd System-Resource-Usage
+py -3.14 -m venv .venv
+.venv\scripts\Activate.ps1
+pip install -r requirements.txt
 ```
 
 ## Usage
+Data Collection
 ```bash
-./system_monitor.py
-./program_monitor.py
+python scripts/system_monitor.py
+python scripts/program_monitor.py
+```
+Query
+```bash
+# Template
+python -m sqlite3 sysmon.db "SELECT <columns> FROM <table>"
+python -m sqlite3 progmon.db "SELECT <columns> FROM <table>"
+
+# Examples
+python -m sqlite3 sysmon.db "SELECT * FROM system_samples"
+python -m sqlite3 progmon.db "SELECT * FROM process_samples"
 ```
 
 ## Future features
