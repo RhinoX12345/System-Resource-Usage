@@ -82,6 +82,7 @@ def insert_sample(con: sqlite3.Connection, sample: dict, disks: list[dict]):
         cur = con.execute(SAMPLE_INSERT, sample)
         sample_id = cur.lastrowid
         con.executemany(DISK_INSERT, [{"sample_id": sample_id, **d} for d in disks])
+        print(sample_id)
         
 def main():
     init_db()

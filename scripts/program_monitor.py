@@ -64,6 +64,7 @@ def insert_snapshot(con: sqlite3.Connection, ts: int, procs: list[dict]):
     with con:
         snapshot_id = con.execute(SNAPSHOT_INSERT, {"time": ts}).lastrowid
         con.executemany(PROCESS_INSERT, [{"snapshot_id": snapshot_id, **p} for p in procs])
+        print(snapshot_id)
         
 def main():
     init_db()
