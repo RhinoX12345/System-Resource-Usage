@@ -8,10 +8,10 @@ SCHEMA = """
     CREATE TABLE IF NOT EXISTS system_samples(
         id INTEGER PRIMARY KEY, 
         time INTEGER NOT NULL,
-        cpu_percent INTEGER NOT NULL,
-        mem_percent INTEGER NOT NULL,
+        cpu_percent DECIMAL NOT NULL,
+        mem_percent DECIMAL NOT NULL,
         mem_total INTEGER NOT NULL,
-        swap_percent INTEGER NOT NULL
+        swap_percent DECIMAL NOT NULL
     );
     CREATE INDEX IF NOT EXISTS id_samples_time on system_samples(time);
     CREATE TABLE IF NOT EXISTS disk_samples(
@@ -21,7 +21,7 @@ SCHEMA = """
         mountpoint TEXT NOT NULL,
         total INTEGER NOT NULL,
         used INTEGER NOT NULL,
-        percent INTEGER NOT NULL
+        percent DECIMAL NOT NULL
     );
     CREATE INDEX IF NOT EXISTS id_disk_samples on disk_samples(sample_id);
 """
