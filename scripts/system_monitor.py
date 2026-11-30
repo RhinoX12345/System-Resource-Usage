@@ -3,7 +3,7 @@ import sqlite3
 import time
 
 DB_PATH = "sysmon.db"
-INTERVAL = 1
+INTERVAL = 5
 
 SCHEMA = """
     CREATE TABLE IF NOT EXISTS system_samples(
