@@ -3,6 +3,7 @@ import sqlite3
 import time
 
 DB_PATH = "progmon.db"
+INTERVAL = 1
 
 SCHEMA = """
     CREATE TABLE IF NOT EXISTS process_snapshots(
@@ -35,9 +36,6 @@ PROCESS_INSERT = """
 
 def collect():
     procs = []
-    for p in ps.process_iter(attrs=["cpu_percent"]):
-        pass
-    time.sleep(1)
     for p in ps.process_iter(attrs=["pid", "ppid", "name", "create_time", "status", "cpu_percent", "memory_full_info", "memory_info", "memory_percent", "num_threads"]):
         info = p.info
         procs.append({
@@ -74,8 +72,15 @@ def insert_snapshot(con: sqlite3.Connection, ts: int, procs: list[dict]):
 def main():
     init_db()
     con = connect()
+    for p in ps.process_iter(attrs=["cpu_percent"]):
+        pass
+    
     try:
-        insert_snapshot(con, int(time.time()), collect())
+        time.sleep(INTERVAL)
+        while True:
+            start = time.monotonic()
+            insert_snapshot(con, int(time.time()), collect())
+            time.sleep(max(0, INTERVAL - (time.monotonic() - start)))
     finally:
         con.close()
     

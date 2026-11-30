@@ -3,6 +3,7 @@ import sqlite3
 import time
 
 DB_PATH = "sysmon.db"
+INTERVAL = 1
 
 SCHEMA = """
     CREATE TABLE IF NOT EXISTS system_samples(
@@ -87,8 +88,11 @@ def main():
     ps.cpu_percent(interval=None)
     con = connect()
     try:
-        time.sleep(5)
-        insert_sample(con, collect(), collect_disks())
+        time.sleep(INTERVAL)
+        while True:
+            start = time.monotonic()
+            insert_sample(con, collect(), collect_disks())
+            time.sleep(max(0, INTERVAL - (time.monotonic() - start)))
     finally:
         con.close()
     
