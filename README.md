@@ -1,6 +1,8 @@
 # System-Resource-Usage
 a repository for scripts to retrieve and analyze system resource usage
 
+[Video Walkthrough](https://drive.google.com/file/d/1HIc1qEyN5uUmDDGV7NOT_F2iG1pE9qYz/view)
+
 ## The Problem
 Sometimes, the system of its resources but it's unclear what specific programs contribute to that usage. Task manager and resource manager don't show certain programs and don't allow for easy analysis of the data.
 
